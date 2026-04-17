@@ -1,0 +1,252 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Heart Disease Predictor</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&family=DM+Mono:wght@300;400;500&family=Outfit:wght@300;400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/static/css/style.css">
+</head>
+<body>
+
+<!-- ECG line background -->
+<div class="ecg-bg">
+  <svg viewBox="0 0 1440 120" preserveAspectRatio="none">
+    <polyline class="ecg-line" points="0,60 120,60 150,60 165,20 180,100 195,60 240,60 270,60 285,10 300,110 315,60 360,60 480,60 510,60 525,15 540,105 555,60 600,60 720,60 750,60 765,18 780,102 795,60 840,60 960,60 990,60 1005,12 1020,108 1035,60 1080,60 1200,60 1230,60 1245,16 1260,104 1275,60 1320,60 1440,60"/>
+  </svg>
+</div>
+
+<!-- Header -->
+<header class="site-header">
+  <div class="header-inner">
+    <div class="logo">
+      <span class="logo-icon">♥</span>
+      <div>
+        <div class="logo-title">CardioPredict</div>
+        <div class="logo-sub">ML-Powered Heart Disease Detection</div>
+      </div>
+    </div>
+    <div class="header-badges">
+      <span class="badge" id="badge-rf">RF Model</span>
+      <span class="badge badge-data" id="badge-data">Dataset</span>
+    </div>
+  </div>
+</header>
+
+<main class="main-container">
+
+  <!-- Left: Form -->
+  <section class="form-panel">
+    <div class="panel-header">
+      <h2>Patient Data Input</h2>
+      <p>Enter the patient's medical attributes below</p>
+    </div>
+
+    <div class="sample-btns">
+      <button class="sample-btn" onclick="loadSample('high_risk')">Load High Risk Sample</button>
+      <button class="sample-btn" onclick="loadSample('low_risk')">Load Low Risk Sample</button>
+      <button class="sample-btn clear-btn" onclick="clearForm()">Clear</button>
+    </div>
+
+    <form id="predict-form">
+
+      <!-- Group 1: Demographics -->
+      <div class="form-group-title">Demographics</div>
+      <div class="form-grid">
+        <div class="field-wrap">
+          <label for="age">Age <span class="unit">years</span></label>
+          <input type="number" id="age" name="age" min="20" max="80" placeholder="e.g. 52" required>
+        </div>
+        <div class="field-wrap">
+          <label for="sex">Sex</label>
+          <select id="sex" name="sex" required>
+            <option value="" disabled selected>Select</option>
+            <option value="0">Female</option>
+            <option value="1">Male</option>
+          </select>
+        </div>
+      </div>
+
+      <!-- Group 2: Cardiac -->
+      <div class="form-group-title">Cardiac Indicators</div>
+      <div class="form-grid">
+        <div class="field-wrap">
+          <label for="cp">Chest Pain Type</label>
+          <select id="cp" name="cp" required>
+            <option value="" disabled selected>Select type</option>
+            <option value="0">Typical Angina</option>
+            <option value="1">Atypical Angina</option>
+            <option value="2">Non-Anginal Pain</option>
+            <option value="3">Asymptomatic</option>
+          </select>
+        </div>
+        <div class="field-wrap">
+          <label for="thalach">Max Heart Rate <span class="unit">bpm</span></label>
+          <input type="number" id="thalach" name="thalach" min="60" max="220" placeholder="e.g. 150">
+        </div>
+        <div class="field-wrap">
+          <label for="exang">Exercise Induced Angina</label>
+          <select id="exang" name="exang" required>
+            <option value="" disabled selected>Select</option>
+            <option value="0">No</option>
+            <option value="1">Yes</option>
+          </select>
+        </div>
+        <div class="field-wrap">
+          <label for="oldpeak">ST Depression <span class="unit">oldpeak</span></label>
+          <input type="number" id="oldpeak" name="oldpeak" min="0" max="6.2" step="0.1" placeholder="e.g. 1.0">
+        </div>
+        <div class="field-wrap">
+          <label for="slope">Slope of Peak ST</label>
+          <select id="slope" name="slope" required>
+            <option value="" disabled selected>Select</option>
+            <option value="0">Upsloping</option>
+            <option value="1">Flat</option>
+            <option value="2">Downsloping</option>
+          </select>
+        </div>
+        <div class="field-wrap">
+          <label for="restecg">Resting ECG</label>
+          <select id="restecg" name="restecg" required>
+            <option value="" disabled selected>Select</option>
+            <option value="0">Normal</option>
+            <option value="1">ST-T Abnormality</option>
+            <option value="2">LV Hypertrophy</option>
+          </select>
+        </div>
+      </div>
+
+      <!-- Group 3: Blood -->
+      <div class="form-group-title">Blood & Vascular</div>
+      <div class="form-grid">
+        <div class="field-wrap">
+          <label for="trestbps">Resting Blood Pressure <span class="unit">mm Hg</span></label>
+          <input type="number" id="trestbps" name="trestbps" min="90" max="200" placeholder="e.g. 130">
+        </div>
+        <div class="field-wrap">
+          <label for="chol">Serum Cholesterol <span class="unit">mg/dl</span></label>
+          <input type="number" id="chol" name="chol" min="100" max="600" placeholder="e.g. 240">
+        </div>
+        <div class="field-wrap">
+          <label for="fbs">Fasting Blood Sugar &gt; 120</label>
+          <select id="fbs" name="fbs" required>
+            <option value="" disabled selected>Select</option>
+            <option value="0">No</option>
+            <option value="1">Yes</option>
+          </select>
+        </div>
+        <div class="field-wrap">
+          <label for="ca">Major Vessels (0–3)</label>
+          <input type="number" id="ca" name="ca" min="0" max="3" placeholder="0 to 3">
+        </div>
+        <div class="field-wrap full-width">
+          <label for="thal">Thalassemia</label>
+          <select id="thal" name="thal" required>
+            <option value="" disabled selected>Select type</option>
+            <option value="1">Normal</option>
+            <option value="2">Fixed Defect</option>
+            <option value="3">Reversible Defect</option>
+          </select>
+        </div>
+      </div>
+
+      <button type="submit" class="predict-btn" id="predict-btn">
+        <span class="btn-heart">♥</span>
+        <span class="btn-text">Analyse Patient</span>
+      </button>
+
+    </form>
+  </section>
+
+  <!-- Right: Results -->
+  <section class="results-panel">
+    <div class="panel-header">
+      <h2>Prediction Results</h2>
+      <p>ML model outputs will appear here</p>
+    </div>
+
+    <!-- Idle state -->
+    <div class="idle-state" id="idle-state">
+      <div class="idle-icon">🫀</div>
+      <p>Fill in the patient data and click<br><strong>Analyse Patient</strong> to get predictions</p>
+    </div>
+
+    <!-- Loading state -->
+    <div class="loading-state hidden" id="loading-state">
+      <div class="pulse-ring"></div>
+      <p>Running models...</p>
+    </div>
+
+    <!-- Results -->
+    <div class="results-content hidden" id="results-content">
+
+      <!-- Overall Risk Meter -->
+      <div class="risk-meter-card" id="risk-meter-card">
+        <div class="risk-label" id="risk-label">—</div>
+        <div class="risk-meter">
+          <div class="risk-fill" id="risk-fill"></div>
+          <div class="risk-needle" id="risk-needle"></div>
+        </div>
+        <div class="risk-scale">
+          <span>Low</span><span>Moderate</span><span>High</span>
+        </div>
+        <div class="risk-probability" id="risk-probability">—</div>
+      </div>
+
+      <!-- Model Cards -->
+      <div class="model-cards">
+
+        <div class="model-card" id="rf-card">
+          <div class="model-card-header">
+            <span class="model-icon">🌲</span>
+            <div>
+              <div class="model-name">Random Forest</div>
+              <div class="model-lib">scikit-learn</div>
+            </div>
+            <div class="model-badge" id="rf-badge">—</div>
+          </div>
+          <div class="model-body">
+            <div class="prob-bar-wrap">
+              <div class="prob-bar-label">
+                <span>Disease Probability</span>
+                <span id="rf-prob-text">—</span>
+              </div>
+              <div class="prob-bar">
+                <div class="prob-fill rf-fill" id="rf-prob-fill"></div>
+              </div>
+            </div>
+            <div class="model-verdict" id="rf-verdict">—</div>
+          </div>
+        </div>
+
+
+
+      </div>
+
+      <!-- Disclaimer -->
+      <div class="disclaimer">
+        ⚕️ This tool is for educational purposes only. Always consult a qualified medical professional for diagnosis.
+      </div>
+
+    </div>
+
+    <!-- Error state -->
+    <div class="error-state hidden" id="error-state">
+      <div class="error-icon">⚠️</div>
+      <p id="error-msg">Something went wrong.</p>
+      <p class="error-hint">Make sure you have trained the models first:<br><code>python main.py</code></p>
+    </div>
+
+  </section>
+
+</main>
+
+<!-- Footer -->
+<footer class="site-footer">
+  <span>BTech CSE-AIML &nbsp;·&nbsp; Heart Disease Prediction Project &nbsp;·&nbsp; Random Forest Classifier</span>
+</footer>
+
+<script src="/static/js/main.js"></script>
+</body>
+</html>
